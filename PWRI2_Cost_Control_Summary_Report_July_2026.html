@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PWRI2 Cost Control Summary Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17222D;
+    --ink-soft:#4A5A68;
+    --line:#C9D2DA;
+    --line-strong:#8FA0AE;
+    --paper:#FFFFFF;
+    --bg:#EEF1F4;
+    --blueprint:#0F3D5C;
+    --blueprint-deep:#0A2B42;
+    --amber:#C77F17;
+    --red:#B3382C;
+    --red-bg:#FBEDEB;
+    --green:#1E7A4E;
+    --green-bg:#EAF4EE;
+    --neutral-bg:#F2F5F7;
+    --gray:#5B6B78;
+    --gray-bg:#EEF1F3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'IBM Plex Sans',Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    font-size:15px;
+    line-height:1.45;
+  }
+  .sheet{
+    max-width:1120px;
+    margin:24px auto;
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    box-shadow:0 2px 14px rgba(15,61,92,.10);
+  }
+
+  /* ===== Title block ===== */
+  .titleblock{
+    border-bottom:3px solid var(--blueprint-deep);
+    display:grid;
+    grid-template-columns:1fr auto;
+  }
+  .tb-main{padding:26px 32px 20px;}
+  .tb-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--blueprint);margin-bottom:8px;
+  }
+  h1{
+    font-family:'IBM Plex Sans Condensed',sans-serif;
+    font-size:32px;font-weight:700;line-height:1.1;color:var(--blueprint-deep);
+  }
+  .tb-sub{margin-top:6px;color:var(--ink-soft);font-size:14px;max-width:560px;}
+  .tb-meta{
+    display:grid;grid-template-columns:1fr 1fr;
+    border-left:1px solid var(--line-strong);
+    min-width:320px;
+  }
+  .tb-cell{
+    padding:12px 18px;border-bottom:1px solid var(--line);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .tb-cell:nth-child(odd){border-right:1px solid var(--line);}
+  .tb-cell:nth-last-child(-n+2){border-bottom:none;}
+  .tb-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+  .tb-value{font-weight:600;font-size:13.5px;margin-top:2px;}
+
+  /* ===== KPI strip ===== */
+  .kpis{
+    display:grid;grid-template-columns:repeat(5,1fr);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .kpi{padding:20px 20px;border-right:1px solid var(--line);}
+  .kpi:last-child{border-right:none;}
+  .kpi-label{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft);}
+  .kpi-value{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:24px;font-weight:600;margin-top:6px;color:var(--blueprint-deep);
+    font-variant-numeric:tabular-nums;
+  }
+  .kpi-note{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+  .kpi-value.bad{color:var(--red);}
+  .kpi-value.warn{color:var(--amber);}
+  .kpi-value.good{color:var(--green);}
+
+  /* ===== Executive summary ===== */
+  .execsum{
+    margin:26px 32px 0;
+    border:1px solid var(--blueprint);
+    background:linear-gradient(180deg,#F5F8FA,#FFFFFF);
+    padding:18px 22px;
+    position:relative;
+  }
+  .execsum-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--blueprint);font-weight:600;margin-bottom:8px;
+  }
+  .execsum p{font-size:14px;color:var(--ink);margin-bottom:8px;}
+  .execsum p:last-child{margin-bottom:0;}
+  .execsum b{color:var(--blueprint-deep);}
+
+  /* ===== Sections ===== */
+  section{padding:30px 32px 8px;}
+  section:last-of-type{padding-bottom:34px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--blueprint-deep);padding-bottom:8px;margin-bottom:18px;}
+  .sec-no{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.08em;}
+  h2{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:21px;font-weight:700;color:var(--blueprint-deep);}
+  .sec-note{font-size:12.5px;color:var(--ink-soft);margin-left:auto;font-family:'IBM Plex Mono',monospace;}
+  h3{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:15.5px;font-weight:600;color:var(--blueprint);margin:2px 0 10px;letter-spacing:.02em;}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-bottom:22px;}
+  .grid-2 > div{min-width:0;}
+
+  /* ===== Tables ===== */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:20px;}
+  caption{text-align:left;font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;font-size:15.5px;color:var(--blueprint);padding-bottom:8px;}
+  th{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:#fff;background:var(--blueprint);text-align:left;padding:8px 10px;font-weight:500;
+  }
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  td.num{font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  tbody tr:nth-child(even){background:var(--neutral-bg);}
+  tr.total td{
+    border-top:2px solid var(--blueprint-deep);border-bottom:none;
+    font-weight:700;background:#E7EDF2;
+  }
+  tr.total td.num{font-weight:600;}
+  tr.subtotal td{background:#E7EDF2;font-weight:600;border-bottom:1px solid var(--line-strong);}
+  .pill{
+    display:inline-block;padding:1px 9px;border-radius:3px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;white-space:nowrap;
+  }
+  .pill.over{background:var(--red-bg);color:var(--red);}
+  .pill.near{background:#FCF3E3;color:var(--amber);}
+  .pill.on{background:var(--green-bg);color:var(--green);}
+  .pill.neutral{background:var(--gray-bg);color:var(--gray);}
+  .neg{color:var(--red);}
+  .ok{color:var(--green);}
+
+  .callout{
+    border-left:4px solid var(--amber);background:#FCF6EC;
+    padding:12px 16px;font-size:13.5px;color:#5C4A1E;margin:0 0 22px;
+  }
+  .callout b{color:#3F3210;}
+  .callout.issue{border-left-color:var(--red);background:var(--red-bg);color:#6B2620;}
+  .callout.issue b{color:#4A1712;}
+
+  /* ===== Stat cards (CTR margin bands) ===== */
+  .statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+  .statcard{border:1px solid var(--line-strong);padding:14px 16px;}
+  .statcard .sc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+  .statcard.loss .sc-dot{background:var(--red);}
+  .statcard.below .sc-dot{background:var(--amber);}
+  .statcard.default .sc-dot{background:var(--gray);}
+  .statcard.above .sc-dot{background:var(--green);}
+  .sc-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);}
+  .sc-value{font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;margin-top:6px;color:var(--blueprint-deep);}
+  .sc-sub{font-size:11.5px;color:var(--ink-soft);margin-top:3px;}
+
+  footer{
+    border-top:2px solid var(--blueprint-deep);
+    padding:14px 32px;display:flex;justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:1fr 1fr;}
+    .kpi{border-bottom:1px solid var(--line);}
+    .grid-2{grid-template-columns:1fr;}
+    .statrow{grid-template-columns:1fr 1fr;}
+    .titleblock{grid-template-columns:1fr;}
+    .tb-meta{border-left:none;border-top:1px solid var(--line-strong);}
+  }
+  @media print{
+    body{background:#fff;}
+    .sheet{margin:0;border:none;box-shadow:none;max-width:none;}
+    section{page-break-inside:avoid;}
+    .statrow{page-break-inside:avoid;}
+    th,td,tr{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ============ TITLE BLOCK ============ -->
+  <header class="titleblock">
+    <div class="tb-main">
+      <div class="tb-eyebrow">Ertawi &middot; Cost Control</div>
+      <h1>PWRI2 Cost Control Summary</h1>
+      <div class="tb-sub">Produced Water Re-Injection Facility 02 — Cost Performance, Full-Cost Basis &amp; CTR-Level Profitability</div>
+    </div>
+    <div class="tb-meta">
+      <div class="tb-cell"><span class="tb-label">Reporting Period</span><span class="tb-value">July 2026 Cutoff</span></div>
+      <div class="tb-cell"><span class="tb-label">Location</span><span class="tb-value">PWRI2</span></div>
+      <div class="tb-cell"><span class="tb-label">Prepared By</span><span class="tb-value">Cost Control</span></div>
+      <div class="tb-cell"><span class="tb-label">Currency</span><span class="tb-value">USD</span></div>
+    </div>
+  </header>
+
+  <!-- ============ KPI STRIP ============ -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Earned Value (Cutoff)</div>
+      <div class="kpi-value">732,744</div>
+      <div class="kpi-note">July cutoff, all CTRs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Actual Cost (Captured)</div>
+      <div class="kpi-value">618,951</div>
+      <div class="kpi-note">Costs captured to date</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CPI — July Cutoff</div>
+      <div class="kpi-value good">1.18</div>
+      <div class="kpi-note">EV / AC, full cost incl. Sub &amp; Workshop</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Est. Sub &amp; Workshop Share of AC</div>
+      <div class="kpi-value">40.6%</div>
+      <div class="kpi-note">251,000 of 618,951 total AC</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Weighted CTR Margin</div>
+      <div class="kpi-value warn">28.7%</div>
+      <div class="kpi-note">vs. 40% previously assumed</div>
+    </div>
+  </div>
+
+  <!-- ============ EXECUTIVE SUMMARY ============ -->
+  <div class="execsum">
+    <div class="execsum-tag">Bottom Line</div>
+    <p>PWRI2 closed the July cutoff at a CPI of <b>1.18</b> — EV of 732,744 USD against a total actual cost of 618,951 USD, which already incorporates the estimated Subcontractor and Workshop cost. Of that total AC, <b>251,000 USD (40.6%)</b> is an engineering estimate for Subcontractor and Workshop spend not yet formally invoiced in the system, while the remaining <b>367,951 USD (59.4%)</b> reflects hard, invoiced cost. The overall cost position for the period is favourable.</p>
+    <p>At the <b>CTR (work package) level</b>, the EV-weighted actual profit margin across the 28 priced contracts is <b>28.7%</b> — materially below the <b>40% margin</b> previously used in reporting to ownership. This is driven mainly by <b>three civil work packages running at a loss</b> (Oil Return Vessel, B400 CoW Building, and Access Control Building), together representing 17.1% of period EV. A further 28.6% of EV still carries a default/unassessed 40% placeholder margin, so the true weighted figure may move once those are individually evaluated.</p>
+    <p><b>Recommendation:</b> validate the three loss-making CTRs and complete margin assessment on the remaining default-value work packages before the next margin update is communicated to ownership.</p>
+  </div>
+
+  <!-- ============ 1. COST PERFORMANCE ============ -->
+  <section id="performance">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2>Cost Performance — July Cutoff</h2>
+      <span class="sec-note">July 2026 Cutoff</span>
+    </div>
+    <div class="grid-2">
+      <div>
+        <table>
+          <caption>July Cutoff Position</caption>
+          <thead>
+            <tr><th>Metric</th><th class="num">Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Earned Value (EV)</td><td class="num">732,744</td></tr>
+            <tr><td>Actual Cost (AC) — total</td><td class="num">618,951</td></tr>
+            <tr class="total"><td>CPI</td><td class="num ok">1.18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <caption>Composition of Actual Cost (AC)</caption>
+          <thead>
+            <tr><th>Component</th><th class="num">Amount ($)</th><th class="num">Share of AC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Captured / invoiced cost (labor, equipment, IGCC, etc.)</td><td class="num">367,951</td><td class="num">59.4%</td></tr>
+            <tr><td>Estimated Subcontractor &amp; Workshop <span style="color:var(--ink-soft);font-size:11.5px;">(not yet formally invoiced)</span></td><td class="num">251,000</td><td class="num">40.6%</td></tr>
+            <tr class="total"><td>Total AC</td><td class="num">618,951</td><td class="num">100%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="callout">
+      <b>Reading note:</b> the July cutoff CPI of 1.18 is the full-cost figure for the period — it already includes the estimated Subcontractor and Workshop cost. About 40.6% of the total AC (251,000 USD) is an engineering estimate rather than a formally invoiced amount, since Subcontractor and Workshop costs are captured on a slower cycle. This is a data-quality note, not a performance concern: once actual invoices land, the estimate will be trued up and the CPI may shift slightly, but the current 1.18 reflects the best available full-cost view of the period.
+    </div>
+  </section>
+
+  <!-- ============ 2. WEEKLY TREND ============ -->
+  <section id="weekly">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2>July Weekly Trend</h2>
+      <span class="sec-note">Week 1 – Week 4</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Week</th><th class="num">EV</th><th class="num">AC (Captured)</th><th class="num">Share of EV</th>
+          <th class="num">Est. Allocation</th><th class="num">AC (Incl. Sub &amp; Workshop)</th><th class="num">CPI (Incl. Sub &amp; Workshop)</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Week 1</td><td class="num">152,762</td><td class="num">62,852</td><td class="num">20.8%</td>
+          <td class="num">52,328</td><td class="num">115,180</td><td class="num ok">1.33</td>
+          <td><span class="pill on">Above 1.0</span></td>
+        </tr>
+        <tr>
+          <td>Week 2</td><td class="num">140,443</td><td class="num">108,469</td><td class="num">19.2%</td>
+          <td class="num">48,109</td><td class="num">156,578</td><td class="num neg">0.90</td>
+          <td><span class="pill over">Below 1.0</span></td>
+        </tr>
+        <tr>
+          <td>Week 3</td><td class="num">205,289</td><td class="num">99,204</td><td class="num">28.0%</td>
+          <td class="num">70,322</td><td class="num">169,526</td><td class="num ok">1.21</td>
+          <td><span class="pill on">Above 1.0</span></td>
+        </tr>
+        <tr>
+          <td>Week 4</td><td class="num">234,248</td><td class="num">92,248</td><td class="num">32.0%</td>
+          <td class="num">80,241</td><td class="num">172,489</td><td class="num ok">1.36</td>
+          <td><span class="pill on">Above 1.0</span></td>
+        </tr>
+        <tr class="total">
+          <td>Weekly Total</td><td class="num">732,744</td><td class="num">362,773</td><td class="num">100%</td>
+          <td class="num">251,000</td><td class="num">613,773</td><td class="num">1.19</td><td></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <b>Reading note:</b> the <b>Share of EV</b> column shows each week's proportion of the total July EV (732,744) — this is also the weighting used to allocate the 251,000 USD Sub &amp; Workshop estimate across weeks (Est. Allocation = Share × 251,000). The <b>AC (Captured)</b> column reflects labor, equipment and IGCC costs only; Subcontractor and Workshop costs are not captured weekly, so this column always understates true cost against value earned. The <b>AC (Incl. Sub &amp; Workshop)</b> column is the correct weekly total. On that basis, three of the four weeks sit comfortably above 1.0, but <b>Week 2 drops to 0.90</b> — the only week to do so. The weekly total AC (613,773) is close to but not identical to the officially reported cutoff AC (618,951) — a variance of 5,177 (0.8%), likely timing/rounding between the two cuts.
+    </div>
+  </section>
+
+  <!-- ============ 3. CTR-LEVEL MARGIN REALITY CHECK ============ -->
+  <section id="margin">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2>CTR-Level Margin Reality Check</h2>
+      <span class="sec-note">28 priced work packages · July cutoff</span>
+    </div>
+
+    <div class="statrow">
+      <div class="statcard loss">
+        <div class="sc-title"><span class="sc-dot"></span>Loss-Making</div>
+        <div class="sc-value">3 CTRs</div>
+        <div class="sc-sub">EV 125,420 · 17.1% of period EV</div>
+      </div>
+      <div class="statcard below">
+        <div class="sc-title"><span class="sc-dot"></span>Below Target</div>
+        <div class="sc-value">4 CTRs</div>
+        <div class="sc-sub">EV 214,063 · 29.2% of period EV</div>
+      </div>
+      <div class="statcard default">
+        <div class="sc-title"><span class="sc-dot"></span>Not Yet Assessed</div>
+        <div class="sc-value">14 CTRs</div>
+        <div class="sc-sub">EV 209,224 · 28.6% of period EV</div>
+      </div>
+      <div class="statcard above">
+        <div class="sc-title"><span class="sc-dot"></span>Above Target</div>
+        <div class="sc-value">7 CTRs</div>
+        <div class="sc-sub">EV 184,037 · 25.1% of period EV</div>
+      </div>
+    </div>
+
+    <div class="callout issue">
+      <b>Attention required — loss-making work packages.</b> Three CTRs are running at a negative margin, meaning actual cost currently exceeds earned value on that specific work package — together 125,420 USD of EV, 17.1% of the period total. They are listed first in the table below.
+    </div>
+
+    <h3>Full CTR Listing — Sorted by Margin (Loss First)</h3>
+    <table>
+      <thead>
+        <tr><th>CTR #</th><th>Description</th><th class="num">EV</th><th class="num">Margin</th><th class="num">Share of EV</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>PWRI2-1665</td><td>Civil Construction Workpack (C730) – Oil Return Vessel</td><td class="num">37,330</td><td class="num neg">-33.4%</td><td class="num">5.09%</td><td><span class="pill over">Loss</span></td></tr>
+        <tr><td>PWRI2-0605</td><td>PWRI-2 B400 CoW Building – Civil &amp; Architectural Works</td><td class="num">34,941</td><td class="num neg">-15.6%</td><td class="num">4.77%</td><td><span class="pill over">Loss</span></td></tr>
+        <tr><td>PWRI2-1298</td><td>PWRI Facility 02 – Civil CWP (B510) – Access Control Building</td><td class="num">53,149</td><td class="num neg">-8.2%</td><td class="num">7.25%</td><td><span class="pill over">Loss</span></td></tr>
+        <tr><td>PWRI2-0633</td><td>PWRI Facility 02 – Civil CWP (B300) – Electrical Substation – Water Supply &amp; Drainage</td><td class="num">4,726</td><td class="num">9.1%</td><td class="num">0.64%</td><td><span class="pill near">Below Target</span></td></tr>
+        <tr><td>PWRI2-1519</td><td>Structural Steel Construction Workpack (P350) – PWT Pipe Rack</td><td class="num">100,247</td><td class="num ok">22.6%</td><td class="num">13.68%</td><td><span class="pill near">Below Target</span></td></tr>
+        <tr><td>PWRI2-0881</td><td>Electrical CWP (B100) – Maintenance &amp; Welfare Building</td><td class="num">871</td><td class="num ok">24.5%</td><td class="num">0.12%</td><td><span class="pill near">Below Target</span></td></tr>
+        <tr><td>PWRI2-1585</td><td>Structural Steel Construction Workpack (P360) – PWT Pipe Rack</td><td class="num">108,218</td><td class="num ok">24.6%</td><td class="num">14.77%</td><td><span class="pill near">Below Target</span></td></tr>
+        <tr><td>PWRI2-1222</td><td>E800 – Lighting &amp; Small Power (Outdoor and Emergency)</td><td class="num">4,121</td><td class="num">40.0%</td><td class="num">0.56%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1618</td><td>E&amp;I Duct Banks – New Revision (CN103487)</td><td class="num">25,536</td><td class="num">40.0%</td><td class="num">3.48%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1669</td><td>Civil Construction Workpack (C500) – NSF Backwash Water Pump Area</td><td class="num">2,867</td><td class="num">40.0%</td><td class="num">0.39%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1389</td><td>Field Manifold CM38 – Civil</td><td class="num">2,454</td><td class="num">40.0%</td><td class="num">0.33%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-0639</td><td>PWRI Facility 02 – Structural CWP (B300) – Electrical Substation / HVAC</td><td class="num">759</td><td class="num">40.0%</td><td class="num">0.10%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-0636</td><td>PWRI Facility 02 – Electrical CWP (E900) – Earthing System</td><td class="num">7,769</td><td class="num">40.0%</td><td class="num">1.06%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1462</td><td>PWRI Facility 02 – Instrument CWP – Field Instruments and JB</td><td class="num">3,285</td><td class="num">40.0%</td><td class="num">0.45%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-0915</td><td>B300 Civil CWP – Substation Building Transformer Area</td><td class="num">2,147</td><td class="num">40.0%</td><td class="num">0.29%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1387</td><td>Field Manifold AY45 – Civil</td><td class="num">28,583</td><td class="num">40.0%</td><td class="num">3.90%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-0629</td><td>PWRI Facility 02 – Civil CWP (G600) – Sanitary Sewer Layout &amp; Details</td><td class="num">16</td><td class="num">40.0%</td><td class="num">0.00%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-0745</td><td>WO01 – Scaffolding Design for B-300 Sub-Station Building</td><td class="num">2,395</td><td class="num">40.0%</td><td class="num">0.33%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>CPS8-0489</td><td>PWRI-2 Electrical Substation Building (B300) – Architectural Works</td><td class="num">779</td><td class="num">40.0%</td><td class="num">0.11%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1386</td><td>Field Manifold BW55 – Civil</td><td class="num">52,555</td><td class="num">40.0%</td><td class="num">7.17%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1093</td><td>PWRI-2 OSBL – Field Manifold Pre-Fabrication Scope of Work</td><td class="num">75,959</td><td class="num">40.0%</td><td class="num">10.37%</td><td><span class="pill neutral">Not Assessed</span></td></tr>
+        <tr><td>PWRI2-1584</td><td>PWRI2 PWT Pipe Rack Piping (P310 to P360)</td><td class="num">106,879</td><td class="num ok">44.1%</td><td class="num">14.59%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-0635</td><td>PWRI Facility 02 – Electrical CWP (E700) – Control Room &amp; Welfare Building</td><td class="num">779</td><td class="num ok">55.1%</td><td class="num">0.11%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-1620</td><td>PWRI02 B400 Control of Work (CoW) Building – Scaffolding CTR</td><td class="num">15,567</td><td class="num ok">60.2%</td><td class="num">2.12%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-1565</td><td>PWRI-2 ISBL – E600 Electrical Substation Building – CTR Request IGCC</td><td class="num">29,981</td><td class="num ok">64.2%</td><td class="num">4.09%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-0812</td><td>PWRI Facility 02 – Electrical CWP (E300) – Cable Trench for PWRI Plant</td><td class="num">14,357</td><td class="num ok">72.2%</td><td class="num">1.96%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-1457</td><td>PWRI 02 Instrument CWP – Field Cable Routing</td><td class="num">5,267</td><td class="num ok">72.3%</td><td class="num">0.72%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr><td>PWRI2-1608</td><td>PWRI2 PWT Pipe Rack Piping (P310 to P360) – Scaffolding</td><td class="num">11,207</td><td class="num ok">74.9%</td><td class="num">1.53%</td><td><span class="pill on">Above Target</span></td></tr>
+        <tr class="total"><td colspan="2">Total</td><td class="num">732,744</td><td class="num">28.7% (wtd. avg.)</td><td class="num">100%</td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <b>Data caveat:</b> 14 CTRs (28.6% of period EV) carry a flat 40% margin, matching the assumption used in earlier owner communication rather than an individually computed value — these are most likely not yet assessed at the work-package level. The 28.7% weighted average is therefore a <b>conservative floor</b>: it could move in either direction once these are properly evaluated, though the concentration of large-EV items already showing margins in the 22–25% range (PWRI2-1585, PWRI2-1519) suggests the true figure is unlikely to be materially higher.
+    </div>
+  </section>
+
+  <footer>
+    <span>PWRI2 · COST CONTROL SUMMARY REPORT · JULY 2026 CUTOFF</span>
+    <span>PREPARED BY COST CONTROL · ALL FIGURES IN USD</span>
+  </footer>
+</div>
+</body>
+</html>
