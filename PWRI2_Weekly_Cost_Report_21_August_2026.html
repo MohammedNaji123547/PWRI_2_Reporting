@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PWRI2 Weekly Cost Report — 14–21 August 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17222D;
+    --ink-soft:#4A5A68;
+    --line:#C9D2DA;
+    --line-strong:#8FA0AE;
+    --paper:#FFFFFF;
+    --bg:#EEF1F4;
+    --blueprint:#0F3D5C;
+    --blueprint-deep:#0A2B42;
+    --amber:#C77F17;
+    --red:#B3382C;
+    --red-bg:#FBEDEB;
+    --green:#1E7A4E;
+    --green-bg:#EAF4EE;
+    --neutral-bg:#F2F5F7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'IBM Plex Sans',Arial,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    font-size:15px;
+    line-height:1.45;
+  }
+  .sheet{
+    max-width:1080px;
+    margin:24px auto;
+    background:var(--paper);
+    border:1px solid var(--line-strong);
+    box-shadow:0 2px 14px rgba(15,61,92,.10);
+  }
+
+  /* ===== Title block ===== */
+  .titleblock{
+    border-bottom:3px solid var(--blueprint-deep);
+    display:grid;
+    grid-template-columns:1fr auto;
+  }
+  .tb-main{padding:26px 32px 20px;}
+  .tb-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--blueprint);margin-bottom:8px;
+  }
+  h1{
+    font-family:'IBM Plex Sans Condensed',sans-serif;
+    font-size:34px;font-weight:700;line-height:1.1;color:var(--blueprint-deep);
+  }
+  .tb-sub{margin-top:6px;color:var(--ink-soft);font-size:14px;}
+  .tb-meta{
+    display:grid;grid-template-columns:1fr 1fr;
+    border-left:1px solid var(--line-strong);
+    min-width:320px;
+  }
+  .tb-cell{
+    padding:12px 18px;border-bottom:1px solid var(--line);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .tb-cell:nth-child(odd){border-right:1px solid var(--line);}
+  .tb-cell:nth-last-child(-n+2){border-bottom:none;}
+  .tb-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);}
+  .tb-value{font-weight:600;font-size:13.5px;margin-top:2px;}
+
+  /* ===== KPI strip ===== */
+  .kpis{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-bottom:1px solid var(--line-strong);
+  }
+  .kpi{padding:20px 24px;border-right:1px solid var(--line);}
+  .kpi:last-child{border-right:none;}
+  .kpi-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .kpi-value{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:27px;font-weight:600;margin-top:6px;color:var(--blueprint-deep);
+    font-variant-numeric:tabular-nums;
+  }
+  .kpi-note{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+  .kpi-value.bad{color:var(--red);}
+  .kpi-value.warn{color:var(--amber);}
+  .kpi-value.good{color:var(--green);}
+
+  /* ===== Sections ===== */
+  section{padding:30px 32px 8px;}
+  section:last-of-type{padding-bottom:34px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--blueprint-deep);padding-bottom:8px;margin-bottom:18px;}
+  .sec-no{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--amber);letter-spacing:.08em;}
+  h2{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:21px;font-weight:700;color:var(--blueprint-deep);}
+  .sec-note{font-size:12.5px;color:var(--ink-soft);margin-left:auto;font-family:'IBM Plex Mono',monospace;}
+  h3{font-family:'IBM Plex Sans Condensed',sans-serif;font-size:15.5px;font-weight:600;color:var(--blueprint);margin:2px 0 10px;letter-spacing:.02em;}
+
+  /* ===== Tables ===== */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:20px;}
+  caption{text-align:left;font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;font-size:15.5px;color:var(--blueprint);padding-bottom:8px;}
+  th{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:#fff;background:var(--blueprint);text-align:left;padding:8px 10px;font-weight:500;
+  }
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  td.num{font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  tbody tr:nth-child(even){background:var(--neutral-bg);}
+  tr.total td{
+    border-top:2px solid var(--blueprint-deep);border-bottom:none;
+    font-weight:700;background:#E7EDF2;
+  }
+  tr.total td.num{font-weight:600;}
+  .pill{
+    display:inline-block;padding:1px 9px;border-radius:3px;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;
+  }
+  .pill.over{background:var(--red-bg);color:var(--red);}
+  .pill.near{background:#FCF3E3;color:var(--amber);}
+  .pill.on{background:var(--green-bg);color:var(--green);}
+  .neg{color:var(--red);}
+  .ok{color:var(--green);}
+  .flag{color:var(--red);font-weight:600;}
+
+  .callout{
+    border-left:4px solid var(--amber);background:#FCF6EC;
+    padding:12px 16px;font-size:13.5px;color:#5C4A1E;margin:0 0 22px;
+  }
+  .callout b{color:#3F3210;}
+  .callout.issue{border-left-color:var(--red);background:var(--red-bg);color:#6B2620;}
+  .callout.issue b{color:#4A1712;}
+  .callout.good{border-left-color:var(--green);background:var(--green-bg);color:#1B4B31;}
+  .callout.good b{color:#123723;}
+
+  footer{
+    border-top:2px solid var(--blueprint-deep);
+    padding:14px 32px;display:flex;justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+    letter-spacing:.05em;
+  }
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:1fr 1fr;}
+    .kpi{border-bottom:1px solid var(--line);}
+    .titleblock{grid-template-columns:1fr;}
+    .tb-meta{border-left:none;border-top:1px solid var(--line-strong);}
+  }
+  @media print{
+    body{background:#fff;}
+    .sheet{margin:0;border:none;box-shadow:none;max-width:none;}
+    section{page-break-inside:avoid;}
+    th,td,tr{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ============ TITLE BLOCK ============ -->
+  <header class="titleblock">
+    <div class="tb-main">
+      <div class="tb-eyebrow">PWRI2 &middot; Cost Control</div>
+      <h1>Weekly Cost Report</h1>
+      <div class="tb-sub">Earned Value, Actual Cost &amp; CTR Budgeting Status — Civil, Electrical, Mechanical &amp; Scaffolding</div>
+    </div>
+    <div class="tb-meta">
+      <div class="tb-cell"><span class="tb-label">Reporting Period</span><span class="tb-value">14 – 21 August 2026</span></div>
+      <div class="tb-cell"><span class="tb-label">Week</span><span class="tb-value">Week 3 — August 2026</span></div>
+      <div class="tb-cell"><span class="tb-label">Prepared By</span><span class="tb-value">Cost Control</span></div>
+      <div class="tb-cell"><span class="tb-label">Currency</span><span class="tb-value">USD</span></div>
+    </div>
+  </header>
+
+  <!-- ============ KPI STRIP ============ -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Earned Value (EV)</div>
+      <div class="kpi-value">120,004</div>
+      <div class="kpi-note">All departments, this week</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Actual Cost (AC)</div>
+      <div class="kpi-value">121,224</div>
+      <div class="kpi-note">All departments, this week</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CPI</div>
+      <div class="kpi-value warn">0.99</div>
+      <div class="kpi-note">EV / AC — essentially on budget</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Workshop Cost Pool</div>
+      <div class="kpi-value">0</div>
+      <div class="kpi-note">None booked this period</div>
+    </div>
+  </div>
+
+  <!-- ============ 1. DEPARTMENT COST BREAKDOWN ============ -->
+  <section id="breakdown">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2>Department Cost Breakdown</h2>
+      <span class="sec-note">HR &amp; Logistics · 14–21 August 2026</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Department</th><th class="num">HR Direct</th><th class="num">HR Indirect</th><th class="num">HR Sub-Manpower</th><th class="num">Log Direct</th><th class="num">Log Indirect</th><th class="num">Subcontractor</th><th class="num">Total AC</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mechanical</td><td class="num">8,504</td><td class="num">24,888</td><td class="num">952</td><td class="num">11,612</td><td class="num">11,159</td><td class="num">2,316</td><td class="num"><b>59,430</b></td></tr>
+        <tr><td>Civil</td><td class="num">8,138</td><td class="num">3,386</td><td class="num">1,224</td><td class="num">7,515</td><td class="num">1,518</td><td class="num">3,090</td><td class="num"><b>24,871</b></td></tr>
+        <tr><td>Electrical</td><td class="num">11,405</td><td class="num">3,219</td><td class="num">6,188</td><td class="num">214</td><td class="num">1,443</td><td class="num">0</td><td class="num"><b>22,470</b></td></tr>
+        <tr><td>Scaffolding</td><td class="num">8,067</td><td class="num">4,409</td><td class="num">0</td><td class="num">0</td><td class="num">1,977</td><td class="num">0</td><td class="num"><b>14,453</b></td></tr>
+        <tr class="total"><td>Total</td><td class="num">36,114</td><td class="num">35,902</td><td class="num">8,364</td><td class="num">19,341</td><td class="num">16,097</td><td class="num">5,406</td><td class="num">121,224</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <b>Note:</b> no Material cost was recorded against any department this period; the column is omitted from the table above. No Workshop cost pool was booked this period either — unlike the prior reporting period, which carried 24,463 under Mechanical.
+    </div>
+  </section>
+
+  <!-- ============ 2. CTR BUDGETING STATUS ============ -->
+  <section id="ctr">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2>CTR Budgeting Status</h2>
+      <span class="sec-note">Sorted by margin, low to high</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>CTR #</th><th>Description</th><th class="num">EV (USD)</th><th class="num">Margin</th><th class="num">Share of EV</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1298-Rev02</td>
+          <td>Civil Construction Workpack (B510) – Access Control Building</td>
+          <td class="num">4,400</td><td class="num flag">−7.4%</td><td class="num">3.7%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1585-Rev02</td>
+          <td>Structural Steel Construction Workpack (P360) – PWT Pipe Rack</td>
+          <td class="num">21,902</td><td class="num">24.6%</td><td class="num">18.3%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1387-Rev02</td>
+          <td>Field Manifold AY45 – Civil</td>
+          <td class="num">32</td><td class="num">40.0%*</td><td class="num">0.0%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1506-Rev01</td>
+          <td>Civil Construction Workpack (P350) – PWT Pipe Rack</td>
+          <td class="num">3,646</td><td class="num">40.0%*</td><td class="num">3.0%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1462-Rev06</td>
+          <td>Instrument Construction Work Pack for Field Instruments and JB</td>
+          <td class="num">716</td><td class="num">40.0%*</td><td class="num">0.6%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-0745-Rev06</td>
+          <td>WO01 – Scaffolding Design for B-300 Sub-Station Building</td>
+          <td class="num">1,088</td><td class="num">40.0%*</td><td class="num">0.9%</td>
+        </tr>
+        <tr>
+          <td>CN546-PRJ-PWRI2-1093</td>
+          <td>PWRI-2 OSBL – Field Manifold Pre-Fabrication Scope of Work</td>
+          <td class="num">36,036</td><td class="num">40.0%*</td><td class="num">30.0%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1618</td>
+          <td>E&amp;I Duct Banks (New Revision) – CN103487</td>
+          <td class="num">513</td><td class="num">40.0%*</td><td class="num">0.4%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1222-Rev01</td>
+          <td>E800 – Lighting and Small Power (Outdoor and Emergency), Civil</td>
+          <td class="num">2,728</td><td class="num">40.0%*</td><td class="num">2.3%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1584-Rev04</td>
+          <td>PWRI2 PWT Pipe Rack Piping (P310 to P360)</td>
+          <td class="num">25,250</td><td class="num">44.1%</td><td class="num">21.0%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-0635-Rev03</td>
+          <td>Electrical Construction Workpack (E700) – Control Room &amp; Welfare Building (PWRI &amp; PWT)</td>
+          <td class="num">3,482</td><td class="num">55.1%</td><td class="num">2.9%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1565-Rev01</td>
+          <td>E600 Electrical Substation Building, Electrical Work</td>
+          <td class="num">574</td><td class="num">64.2%</td><td class="num">0.5%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-0812-Rev03</td>
+          <td>Electrical Construction Workpack (E300) – Cable Trench for PWRI Plant</td>
+          <td class="num">5,989</td><td class="num">72.2%</td><td class="num">5.0%</td>
+        </tr>
+        <tr>
+          <td>CN487-PRJ-PWRI2-1608-Rev01</td>
+          <td>PWRI2 PWT Pipe Rack Piping (P310 to P360) Scaffolding</td>
+          <td class="num">13,648</td><td class="num">74.9%</td><td class="num">11.4%</td>
+        </tr>
+        <tr class="total"><td colspan="2">Total (14 active CTRs)</td><td class="num">120,004</td><td class="num"></td><td class="num">100%</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <b>Note:</b> nine CTRs share an identical 40.0% margin (marked *), which likely reflects a default planning assumption rather than a measured value — worth confirming whether these have real cost data behind them yet. <b>CN487-PRJ-PWRI2-1298-Rev02</b> remains the only CTR running a negative margin (−7.4%), though its share of this period's EV is small (3.7%).
+    </div>
+  </section>
+
+  <footer>
+    <span>PWRI2 · WEEKLY COST REPORT · 14–21 AUGUST 2026</span>
+    <span>PREPARED BY COST CONTROL · ALL FIGURES IN USD</span>
+  </footer>
+</div>
+</body>
+</html>
